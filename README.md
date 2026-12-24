@@ -51,6 +51,7 @@ netsh wlan show profile name="WIFI NAME" key=clear
 | Green hacker text (`color` puts it back) | `color 0a` |
 | Make the PC talk | `powershell -c "(New-Object -ComObject SAPI.SpVoice).Speak('Hello boss')"` |
 | The weather in cmd | `curl wttr.in` |
+| All your folders run down the screen (close window to stop) | `tree C:\` |
 | Falling green numbers (close window to stop) | `color 0a & for /l %i in (0,0,1) do @echo %random%%random%%random%%random%` |
 
 **Be careful:** never paste `del`, `rd`, `format` or `diskpart` from the internet. They can erase files for good.
