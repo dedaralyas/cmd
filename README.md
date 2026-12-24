@@ -54,4 +54,46 @@ netsh wlan show profile name="WIFI NAME" key=clear
 | All your folders run down the screen (close window to stop) | `tree C:\` |
 | Falling green numbers (close window to stop) | `color 0a & for /l %i in (0,0,1) do @echo %random%%random%%random%%random%` |
 
+**Internet & Wi-Fi**
+
+| Does | Line |
+|---|---|
+| All your network details | `ipconfig /all` |
+| Test if the internet works | `ping -n 4 google.com` |
+| Get a new internet address | `ipconfig /release` then `ipconfig /renew` |
+| Your PC's MAC address | `getmac` |
+| What is using the internet | `netstat -b` |
+
+**Fix & clean your PC**
+
+| Does | Line |
+|---|---|
+| Repair Windows files | `sfc /scannow` |
+| Deeper repair of Windows | `DISM /Online /Cleanup-Image /RestoreHealth` |
+| Check the disk for errors | `chkdsk C:` |
+| Free up space (disk cleanup) | `cleanmgr` |
+| See all running programs | `tasklist` |
+
+(`sfc` and `chkdsk` take a while and may ask to run as administrator.)
+
+**Open Windows tools**
+
+| Does | Line |
+|---|---|
+| Task Manager | `taskmgr` |
+| Control Panel | `control` |
+| Full system info | `msinfo32` |
+| Screen / graphics info | `dxdiag` |
+| Open the folder you are in | `start .` |
+| Clear the cmd screen | `cls` |
+
+**Files & folders**
+
+| Does | Line |
+|---|---|
+| Make a new folder | `mkdir myfolder` |
+| Copy a file into the clipboard text | `type file.txt | clip` |
+| Rename a file | `ren old.txt new.txt` |
+| List files in a folder | `dir` |
+
 **Be careful:** never paste `del`, `rd`, `format` or `diskpart` from the internet. They can erase files for good.
