@@ -1,4 +1,4 @@
-# Installs the taskbar strip: battery + time, and tap-to-open. Run with Windows PowerShell.
+# Installs the taskbar strip: battery + time. Run with Windows PowerShell.
 param([string]$Root = $env:LOCALAPPDATA, [string]$Startup = [Environment]::GetFolderPath('Startup'))
 $ErrorActionPreference = 'Stop'
 $base = 'https://github.com/dedaralyas/cmd/raw/main/taskbar'
@@ -16,5 +16,5 @@ function Setup($dir, $main, [string[]]$files, $lnkName) {
   Start-Process $env:WINDIR\System32\conhost.exe -ArgumentList "--headless", "`"$pwsh`"", "-NoProfile", "-STA", "-ExecutionPolicy", "Bypass", "-File", "`"$script`""
 }
 Setup (Join-Path $Root 'StripClock') 'stripclock.ps1' @('stripclock.ps1','notify.ps1') 'Strip clock'
-Setup (Join-Path $Root 'TapStrip')  'tapstrip.ps1'   @('tapstrip.ps1')               'Taskbar tap'
-Write-Host "Done. Battery and time are on the strip, and a tap on the strip opens the taskbar. Both start with Windows."
+Write-Host "Done. Battery and time are on the strip. It starts with Windows."
+
