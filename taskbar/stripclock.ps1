@@ -71,7 +71,8 @@ public class StripClock : Form {
     if (tb != IntPtr.Zero && GetWindowRect(tb, out r) && GetWindowRgnBox(tb, out g) > 1 && g.t > (r.b - r.t) / 3) {
       int h = g.b - g.t, w = h * 5;
       PT p; p.x = r.r - h; p.y = r.t + g.t + h / 2;
-      want = GetAncestor(WindowFromPoint(p), 2) == tb;
+      IntPtr top = GetAncestor(WindowFromPoint(p), 2); IntPtr tap = FindWindow(null, "Taskbar tap");
+      want = top == tb || (tap != IntPtr.Zero && top == tap);
       var now = new Rectangle(r.r - w, r.t + g.t, w, h);
       if (want) {
         if (now != place) { place = now; Invalidate(); }
