@@ -96,6 +96,19 @@ netsh wlan show profile name="WIFI NAME" key=clear
 | Rename a file | `ren old.txt new.txt` |
 | List files in a folder | `dir` |
 
+**More handy ones**
+
+| Does | Line |
+|---|---|
+| Lock the screen | `rundll32 user32.dll,LockWorkStation` |
+| Put the PC to sleep | `rundll32 powrprof.dll,SetSuspendState 0,1,0` |
+| How long the PC has been on | `net statistics workstation \| find "since"` |
+| Empty the Recycle Bin | `powershell -c "Clear-RecycleBin -Force"` |
+| Close every window of an app | `taskkill /im chrome.exe /f` |
+| Turn Wi-Fi off then on | `netsh interface set interface "Wi-Fi" disabled` then `enabled` |
+| Your public IP address | `curl ifconfig.me` |
+
+(Wi-Fi off/on asks to run as administrator.)
 ## My taskbar (step by step)
 
 Makes the taskbar a thin dark strip that hides, with the battery and time on it. Swipe up on the strip to open the taskbar. (Needs PowerShell 7, which is on my apps page.)
