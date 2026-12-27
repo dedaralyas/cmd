@@ -94,7 +94,7 @@ public class StripClock : Form {
   void Tick() {
     IntPtr tb = FindWindow("Shell_TrayWnd", null); RECT r, g = new RECT(); bool want = false;
     if (tb != IntPtr.Zero && GetWindowRect(tb, out r) && GetWindowRgnBox(tb, out g) > 1 && g.t > (r.b - r.t) / 3) {
-      int h = g.b - g.t, w = h * 6;
+      int h = g.b - g.t, w = h * 7;
       PT p; p.x = r.r - h; p.y = r.t + g.t + h / 2;
       IntPtr top = GetAncestor(WindowFromPoint(p), 2); IntPtr tap = FindWindow(null, "Taskbar tap");
       want = top == tb || (tap != IntPtr.Zero && top == tap);
@@ -139,15 +139,15 @@ public class StripClock : Form {
         g.FillPolygon(Brushes.White, q);
       }
       // Wi-Fi: a fan of arcs left of the battery; white bars by signal, dim when off
-      float wr = 10.5f * u; x -= 13 * u + 2 * wr;
-      float cx = x + wr, cy = by + bh * 0.9f; Color woff = Color.FromArgb(95, 95, 95);
+      float wr = 15f * u; x -= 15 * u + 2 * wr;
+      float cx = x + wr, cy = h / 2 + wr * 0.55f; Color woff = Color.FromArgb(95, 95, 95);
       int bars = wifi > 66 ? 3 : wifi > 33 ? 2 : wifi > 0 ? 1 : 0;
       float[] rr = { wr, wr * 0.64f, wr * 0.3f };
       for (int i = 0; i < 3; i++) {
         Color wc = (wifi >= 0 && bars >= 3 - i) ? Color.White : woff;
-        using (var pen = new Pen(wc, 2.1f * u) { StartCap = LineCap.Round, EndCap = LineCap.Round }) g.DrawArc(pen, cx - rr[i], cy - rr[i], rr[i] * 2, rr[i] * 2, 225, 90);
+        using (var pen = new Pen(wc, 2.6f * u) { StartCap = LineCap.Round, EndCap = LineCap.Round }) g.DrawArc(pen, cx - rr[i], cy - rr[i], rr[i] * 2, rr[i] * 2, 225, 90);
       }
-      using (var b = new SolidBrush(wifi >= 0 ? Color.White : woff)) g.FillEllipse(b, cx - 1.6f * u, cy - 1.6f * u, 3.2f * u, 3.2f * u);
+      using (var b = new SolidBrush(wifi >= 0 ? Color.White : woff)) g.FillEllipse(b, cx - 2f * u, cy - 2f * u, 4f * u, 4f * u);
     }
   }
 }
