@@ -31,6 +31,31 @@ public class StripClock : Form {
   [DllImport("powrprof.dll")] static extern uint PowerGetActiveScheme(IntPtr k, out IntPtr g);
   [DllImport("powrprof.dll")] static extern uint PowerReadDCValueIndex(IntPtr k, IntPtr scheme, ref Guid sub, ref Guid set, out uint v);
   [DllImport("kernel32.dll")] static extern IntPtr LocalFree(IntPtr p);
+  // Wi-Fi signal via Native WiFi API: -1 = no wifi / not connected, else 0..100
+  [DllImport("wlanapi.dll")] static extern uint WlanOpenHandle(uint c, IntPtr r, out uint n, out IntPtr h);
+  [DllImport("wlanapi.dll")] static extern uint WlanEnumInterfaces(IntPtr h, IntPtr r, out IntPtr list);
+  [DllImport("wlanapi.dll")] static extern uint WlanQueryInterface(IntPtr h, ref Guid g, int op, IntPtr r, out uint sz, out IntPtr data, IntPtr t);
+  [DllImport("wlanapi.dll")] static extern void WlanFreeMemory(IntPtr p);
+  [DllImport("wlanapi.dll")] static extern uint WlanCloseHandle(IntPtr h, IntPtr r);
+  int wifi = -1;
+  int Wifi() {
+    IntPtr h; uint n; if (WlanOpenHandle(2, IntPtr.Zero, out n, out h) != 0) return -1;
+    try {
+      IntPtr list; if (WlanEnumInterfaces(h, IntPtr.Zero, out list) != 0) return -1;
+      try {
+        int num = Marshal.ReadInt32(list);
+        for (int i = 0; i < num; i++) {
+          IntPtr p = (IntPtr)(list.ToInt64() + 8 + i * 532);
+          Guid g = (Guid)Marshal.PtrToStructure(p, typeof(Guid));
+          uint sz; IntPtr data;
+          if (WlanQueryInterface(h, ref g, 7, IntPtr.Zero, out sz, out data, IntPtr.Zero) != 0) continue;
+          try { if (Marshal.ReadInt32(data, 0) == 1) return Marshal.ReadInt32(data, 576); }
+          finally { WlanFreeMemory(data); }
+        }
+        return -1;
+      } finally { WlanFreeMemory(list); }
+    } catch { return -1; } finally { WlanCloseHandle(h, IntPtr.Zero); }
+  }
   // energy saver: told = what Windows announces, always = "always on when on battery" is chosen in Settings
   static Guid esStatus = new Guid("550E8400-E29B-41D4-A716-446655440000"), esSub = new Guid("de830923-a562-41af-a086-e3a2c6bad2da"), esPolicy = new Guid("5c5bb349-ad29-4ee2-9d0b-2b25270f7a81");
   int told = -1, count; bool always; string noted = ""; public static string Log;
@@ -69,7 +94,7 @@ public class StripClock : Form {
   void Tick() {
     IntPtr tb = FindWindow("Shell_TrayWnd", null); RECT r, g = new RECT(); bool want = false;
     if (tb != IntPtr.Zero && GetWindowRect(tb, out r) && GetWindowRgnBox(tb, out g) > 1 && g.t > (r.b - r.t) / 3) {
-      int h = g.b - g.t, w = h * 5;
+      int h = g.b - g.t, w = h * 6;
       PT p; p.x = r.r - h; p.y = r.t + g.t + h / 2;
       IntPtr top = GetAncestor(WindowFromPoint(p), 2); IntPtr tap = FindWindow(null, "Taskbar tap");
       want = top == tb || (tap != IntPtr.Zero && top == tap);
@@ -84,8 +109,10 @@ public class StripClock : Form {
       string note = "plugged=" + plugged + " flag=" + s.saver + " told=" + told + " always=" + always;
       if (note != noted) { noted = note; try { System.IO.File.AppendAllText(Log, DateTime.Now.ToString("HH:mm:ss ") + note + "\r\n"); } catch { } } if (s.pct <= 100) { pct = s.pct; string al = Alert(pct, plugged); if (al != null) Notify(al); } }
 
+    if (count % 20 == 1) wifi = Wifi();
     clock = DateTime.Now.ToString("HH:mm");
-    string n = clock + pct + plugged + saver; if (n != state) { state = n; Invalidate(); }
+    int bars = wifi < 0 ? -1 : wifi > 66 ? 3 : wifi > 33 ? 2 : 1;
+    string n = clock + pct + plugged + saver + bars; if (n != state) { state = n; Invalidate(); }
   }
   static GraphicsPath Round(float x, float y, float w, float h, float r) {
     var p = new GraphicsPath(); r *= 2; p.AddArc(x, y, r, r, 180, 90); p.AddArc(x + w - r, y, r, r, 270, 90);
@@ -111,6 +138,16 @@ public class StripClock : Form {
         using (var gap = new Pen(BackColor, 4 * u)) g.DrawPolygon(gap, q);
         g.FillPolygon(Brushes.White, q);
       }
+      // Wi-Fi: a fan of arcs left of the battery; white bars by signal, dim when off
+      float wr = 10.5f * u; x -= 13 * u + 2 * wr;
+      float cx = x + wr, cy = by + bh * 0.9f; Color woff = Color.FromArgb(95, 95, 95);
+      int bars = wifi > 66 ? 3 : wifi > 33 ? 2 : wifi > 0 ? 1 : 0;
+      float[] rr = { wr, wr * 0.64f, wr * 0.3f };
+      for (int i = 0; i < 3; i++) {
+        Color wc = (wifi >= 0 && bars >= 3 - i) ? Color.White : woff;
+        using (var pen = new Pen(wc, 2.1f * u) { StartCap = LineCap.Round, EndCap = LineCap.Round }) g.DrawArc(pen, cx - rr[i], cy - rr[i], rr[i] * 2, rr[i] * 2, 225, 90);
+      }
+      using (var b = new SolidBrush(wifi >= 0 ? Color.White : woff)) g.FillEllipse(b, cx - 1.6f * u, cy - 1.6f * u, 3.2f * u, 3.2f * u);
     }
   }
 }
