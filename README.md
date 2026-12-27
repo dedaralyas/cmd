@@ -92,7 +92,7 @@ netsh wlan show profile name="WIFI NAME" key=clear
 | Does | Line |
 |---|---|
 | Make a new folder | `mkdir myfolder` |
-| Copy a file into the clipboard text | `type file.txt | clip` |
+| Copy a file into the clipboard text | `type file.txt \| clip` |
 | Rename a file | `ren old.txt new.txt` |
 | List files in a folder | `dir` |
 
