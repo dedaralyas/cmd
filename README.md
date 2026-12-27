@@ -114,14 +114,10 @@ netsh wlan show profile name="WIFI NAME" key=clear
 
 | Does | Line |
 |---|---|
-| Battery health report (how worn it is) | `powercfg /batteryreport` |
-| See the Wi-Fi password you're on | `netsh wlan show profile name="Wi-Fi" key=clear` |
 | Free up disk space | `cleanmgr` |
 | See what slows startup | `taskmgr /0 /startup` |
 | Fix a frozen taskbar | `taskkill /f /im explorer.exe` then `start explorer` |
-| Fix internet hiccups (clear DNS) | `ipconfig /flushdns` |
 
-(Battery report saves an html file - it tells you the path.)
 ## My taskbar (step by step)
 
 Makes the taskbar a thin dark strip that hides, with the battery and time on it. Swipe up on the strip to open the taskbar. (Needs PowerShell 7, which is on my apps page.)
